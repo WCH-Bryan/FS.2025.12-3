@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蜂勝 2025年團康活動 - 中獎簽收單</title>
+    
+    <!-- 引入 React, ReactDOM, Babel, Tailwind -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @media print {
+            body { background: white; padding: 0; }
+            .page-break { page-break-after: always; }
+            /* 確保表格框線在列印時清晰 */
+            table, th, td { border: 1px solid black !important; }
+            /* 讓表頭有灰底 */
+            thead th { background-color: #f3f4f6 !important; -webkit-print-color-adjust: exact; }
+        }
+        /* 螢幕顯示優化 */
+        .screen-paper {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-200 font-sans text-sm">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // --- 職福會獎項 (維持按獎項分類) ---
+        // 修改：加入 group 欄位，並針對 6獎 加入 hideItemInTitle 設定
+        const WELFARE_PRIZES = [
+            { id: 1, type: '職福會', name: '1獎', item: 'iPhone 17 Pro 256G', value: 38105, count: 3, tax: true, taxAmount: 3811, group: '【A組】' },
+            { id: 2, type: '職福會', name: '2獎', item: 'Switch 2 主機組合', value: 15200, count: 1, tax: false, group: '【A組】' },
+            { id: 3, type: '職福會', name: '3獎', item: 'iPad 第 11 代', value: 10460, count: 8, tax: false, group: '【B組】' },
+            { id: 4, type: '職福會', name: '4獎', item: 'AirPods Pro 3', value: 7200, count: 9, tax: false, group: '【A組】' },
+            { 
+                id: 5, 
+                type: '職福會', 
+                name: '5獎', 
+                item: (idx) => idx >= 13 ? '現金(加碼獎金)' : '現金', 
+                value: 5000, 
+                count: 15, 
+                tax: false,
+                group: '【B組】'
+            },
+            { 
+                id: 6, 
+                type: '職福會', 
+                name: '6獎', 
+                item: (idx) => (idx >= 12 && idx <= 14) ? '現金(加碼獎金)' : '現金', 
+                value: 3000, 
+                count: 21, 
+                tax: false,
+                group: '【A組】',
+                hideItemInTitle: true // 特殊設定：標題不顯示 (現金)
+            },
+            { id: 7, type: '職福會', name: '7獎', item: '現金加小禮品', value: 2000, count: 6, tax: false, group: '【B組】' },
+        ];
+
+        // --- 廠商贊助獎項 (獨立列表，依序號排列) ---
+        const SPONSOR_PRIZES_LIST = [
+            { id: '01', name: '贊助獎-01', item: '全聯禮券', value: 6000 },
+            { id: '02', name: '贊助獎-02', item: '現金', value: 6000 },
+            { id: '03', name: '贊助獎-03', item: '現金', value: 6000 },
+            { id: '04', name: '贊助獎-04', item: '現金', value: 6000 },
+            { id: '05', name: '贊助獎-05', item: '全聯禮券', value: 5000 },
+            { id: '06', name: '贊助獎-06', item: '家樂福禮券', value: 5000 },
+            { id: '07', name: '贊助獎-07', item: '家樂福禮券', value: 5000 },
+            { id: '08', name: '贊助獎-08', item: '家樂福禮券', value: 5000 },
+            { id: '09', name: '贊助獎-09', item: '家樂福禮券', value: 5000 },
+            { id: '10', name: '贊助獎-10', item: '家樂福禮券', value: 5000 },
+            { id: '11', name: '贊助獎-11', item: '現金', value: 5000 },
+            { id: '12', name: '贊助獎-12', item: '現金', value: 5000 },
+            { id: '13', name: '贊助獎-13', item: '現金', value: 5000 },
+            { id: '14', name: '贊助獎-14', item: '現金', value: 5000 },
+            { id: '15', name: '贊助獎-15', item: '現金', value: 5000 },
+            { id: '16', name: '贊助獎-16', item: '現金', value: 5000 },
+            { id: '17', name: '贊助獎-17', item: '現金', value: 5000 },
+            { id: '18', name: '贊助獎-18', item: '郵政匯票', value: 5000 },
+            { id: '19', name: '贊助獎-19', item: '新光禮券', value: 5000 },
+            { id: '20', name: '贊助獎-20', item: '新光禮券', value: 5000 },
+            { id: '21', name: '贊助獎-21', item: '新光禮券', value: 5000 },
+            { id: '22', name: '贊助獎-22', item: '新光禮券', value: 5000 },
+            { id: '23', name: '贊助獎-23', item: '吹風機', value: 4990 },
+            { id: '24', name: '贊助獎-24', item: 'AirPods 4', value: 5390 },
+            { id: '25', name: '贊助獎-25', item: 'AirPods 4', value: 5390 },
+            { id: '26', name: '贊助獎-26', item: 'AirPods 4', value: 5390 },
+            { id: '27', name: '贊助獎-27', item: '全聯禮券', value: 4000 },
+            { id: '28', name: '贊助獎-28', item: '現金', value: 3600 },
+            { id: '29', name: '贊助獎-29', item: '郵政匯票', value: 3000 },
+            { id: '30', name: '贊助獎-30', item: '郵政匯票', value: 3000 },
+        ];
+
+        // 設定每頁最大行數
+        const ROWS_PER_PAGE = 15;
+
+        // 共用頁面組件
+        const ReceiptPage = ({ title, rows, pageIndex, totalPages }) => {
+            return (
+                <div className="bg-white p-6 mx-auto max-w-[210mm] min-h-[297mm] screen-paper page-break relative">
+                    {/* 表頭 */}
+                    <div className="text-center mb-4 border-b-2 border-black pb-4">
+                        <h1 className="text-2xl font-bold text-gray-900">蜂勝 2025年團康活動 - 中獎簽收單</h1>
+                        <div className="flex justify-between mt-2 text-sm font-bold text-gray-700">
+                            <span>{title}</span>
+                            {/* 多頁時顯示頁碼 */}
+                            <span>{pageIndex > 0 ? `第 ${pageIndex} 頁 / 共 ${totalPages} 頁` : ''}</span>
+                        </div>
+                    </div>
+
+                    {/* 表格 */}
+                    <table className="w-full text-center border-collapse text-xs">
+                        <thead>
+                            <tr className="bg-gray-100">
+                                <th className="p-2 border border-gray-400 w-12 text-center">項次</th>
+                                <th className="p-2 border border-gray-400 w-24 text-center">獎項</th>
+                                <th className="p-2 border border-gray-400 text-center">獎品內容</th>
+                                <th className="p-2 border border-gray-400 w-20 text-center">價值</th>
+                                <th className="p-2 border border-gray-400 w-24 text-center whitespace-nowrap">代扣稅額</th>
+                                <th className="p-2 border border-gray-400 w-60 text-center">本人簽名 (請簽全名)</th>
+                                <th className="p-2 border border-gray-400 w-20 text-center">經辦人<br/>核對</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {rows.map((row, idx) => (
+                                <tr key={idx} className="h-14">
+                                    <td className="p-2 border border-gray-400 text-center text-gray-400">{row.displayIndex}</td>
+                                    <td className="p-2 border border-gray-400 font-bold text-center">{row.name}</td>
+                                    <td className="p-2 border border-gray-400 text-center">
+                                        {row.item}
+                                        {row.tax && <span className="block text-red-600 font-bold mt-1 text-[10px]">* 需繳稅 *</span>}
+                                    </td>
+                                    <td className="p-2 border border-gray-400 text-center font-mono">
+                                        {row.value.toLocaleString()}
+                                    </td>
+                                    <td className="p-2 border border-gray-400 text-center font-mono font-bold text-gray-800">
+                                        {row.taxAmount ? row.taxAmount.toLocaleString() : ''}
+                                    </td>
+                                    <td className="p-2 border border-gray-400 text-center"></td>
+                                    <td className="p-2 border border-gray-400 text-center"></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="py-8">
+                    <div className="max-w-[210mm] mx-auto">
+                        {/* 1. 職福會獎項：按「類別」分頁 */}
+                        {WELFARE_PRIZES.map((prize) => {
+                            const totalItems = prize.count;
+                            const totalPages = Math.ceil(totalItems / ROWS_PER_PAGE);
+                            
+                            return Array.from({ length: totalPages }).map((_, pageIdx) => {
+                                const startIndex = pageIdx * ROWS_PER_PAGE;
+                                const itemCount = Math.min(ROWS_PER_PAGE, totalItems - startIndex);
+                                
+                                // 產生該頁的資料列
+                                const rows = Array.from({ length: itemCount }).map((_, i) => {
+                                    const currentIndex = startIndex + i;
+                                    return {
+                                        displayIndex: currentIndex + 1,
+                                        name: prize.name,
+                                        item: typeof prize.item === 'function' ? prize.item(currentIndex) : prize.item,
+                                        value: prize.value,
+                                        tax: prize.tax,
+                                        taxAmount: prize.taxAmount
+                                    };
+                                });
+
+                                // 標題處理
+                                const titleItemName = typeof prize.item === 'function' ? prize.item(0) : prize.item;
+                                
+                                // 修改：依據需求組裝標題
+                                // 如果有 hideItemInTitle (例如 6獎)，則不顯示括號內的物品名稱
+                                // 最後統一加上 group (【A組】或【B組】)
+                                let titleText = `清冊類別：${prize.type} - ${prize.name}`;
+                                if (!prize.hideItemInTitle) {
+                                    titleText += ` (${titleItemName})`;
+                                }
+                                if (prize.group) {
+                                    titleText += `   ${prize.group}`;
+                                }
+
+                                return (
+                                    <ReceiptPage 
+                                        key={`welfare-${prize.id}-${pageIdx}`}
+                                        title={titleText}
+                                        rows={rows}
+                                        pageIndex={totalPages > 1 ? pageIdx + 1 : 0}
+                                        totalPages={totalPages}
+                                    />
+                                );
+                            });
+                        })}
+
+                        {/* 2. 廠商贊助獎項：合併列表，依序號排列 */}
+                        {(() => {
+                            const totalItems = SPONSOR_PRIZES_LIST.length;
+                            const totalPages = Math.ceil(totalItems / ROWS_PER_PAGE);
+                            
+                            return Array.from({ length: totalPages }).map((_, pageIdx) => {
+                                const startIndex = pageIdx * ROWS_PER_PAGE;
+                                const currentRows = SPONSOR_PRIZES_LIST.slice(startIndex, startIndex + ROWS_PER_PAGE).map((item, i) => ({
+                                    displayIndex: startIndex + i + 1,
+                                    name: item.name, 
+                                    item: item.item,
+                                    value: item.value,
+                                    tax: false
+                                }));
+
+                                // 修改：針對廠商贊助獎的不同頁面給予不同標題
+                                // 第 1 頁 (index 0): 1~15獎 A組
+                                // 第 2 頁 (index 1): 16~30獎 B組
+                                let sponsorTitle = '清冊類別：廠商贊助獎 (總清冊)';
+                                if (pageIdx === 0) {
+                                    sponsorTitle = '清冊類別：廠商贊助獎 (1~15獎)   【A組】';
+                                } else if (pageIdx === 1) {
+                                    sponsorTitle = '清冊類別：廠商贊助獎 (16~30獎)   【B組】';
+                                }
+
+                                return (
+                                    <ReceiptPage 
+                                        key={`sponsor-page-${pageIdx}`}
+                                        title={sponsorTitle}
+                                        rows={currentRows}
+                                        pageIndex={totalPages > 1 ? pageIdx + 1 : 0}
+                                        totalPages={totalPages}
+                                    />
+                                );
+                            });
+                        })()}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
